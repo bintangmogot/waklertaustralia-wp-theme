@@ -216,7 +216,7 @@ $product_specs = array_values(array_filter($product_specs, static function ($spe
             </h1>
 
             <?php if ($show_product_reviews): ?>
-                <a href="#product-reviews" data-product-review-link class="mb-1 flex w-fit min-h-8 flex-wrap items-center gap-1.5 rounded-sm text-[13px] font-bold text-primary-light hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-4 sm:text-sm">
+                <a href="#product-reviews" data-product-review-link class="mb-4 flex w-fit min-h-8 flex-wrap items-center gap-1.5 rounded-sm text-[13px] font-bold text-primary-light hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-4 sm:text-sm">
                     <?php if ($review_summary['average_rating'] !== null): ?>
                         <span class="inline-flex gap-0.5" role="img" aria-label="<?= esc_attr(sprintf(__('%s out of 5 stars', 'modmy'), number_format_i18n($review_summary['average_rating'], 1))) ?>">
                             <?php for ($star = 1; $star <= 5; $star++): ?>
@@ -236,21 +236,6 @@ $product_specs = array_values(array_filter($product_specs, static function ($spe
                     </span>
                 </a>
             <?php endif; ?>
-
-            <div class="mb-5 flex flex-wrap items-baseline gap-3">
-                <span class="text-3xl md:text-4xl font-black text-[#0c4161]" data-testid="text-product-price">
-                    <?php
-                    if ($product->is_type('variable')) {
-                        $initial_price = isset($variations[$default_variation_index]['display_price'])
-                            ? (float) $variations[$default_variation_index]['display_price']
-                            : (float) $product->get_variation_price('min');
-                        echo wp_kses_post(wc_price($initial_price));
-                    } else {
-                        echo $product->get_price_html();
-                    }
-                    ?>
-                </span>
-            </div>
 
             <div class="prose prose-sm text-slate-600 mb-6 max-w-none leading-relaxed" data-testid="text-product-description">
                 <?= wp_kses_post($summary) ?>
@@ -402,10 +387,6 @@ $product_specs = array_values(array_filter($product_specs, static function ($spe
 
                                 // Update local variables
                                 selectedPrice = parseFloat(this.dataset.price);
-                                const mainPriceEl = document.querySelector('[data-testid="text-product-price"]');
-                                if (mainPriceEl && this.dataset.displayPriceHtml) {
-                                    mainPriceEl.innerHTML = this.dataset.displayPriceHtml;
-                                }
                                 if (stickyPack) stickyPack.textContent = this.dataset.packLabel || '';
                                 updateBtnText();
                             });
