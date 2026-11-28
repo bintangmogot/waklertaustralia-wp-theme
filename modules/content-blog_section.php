@@ -145,9 +145,9 @@ if (empty($articles)) {
                     }
                 }
 
-                $excerpt = !empty(trim($article->post_excerpt)) 
-                    ? $article->post_excerpt 
-                    : (!empty($intro_val) ? $intro_val : wp_trim_words($plain_text, 22, '...'));
+                $excerpt = !empty(trim((string) $intro_val))
+                    ? trim((string) $intro_val)
+                    : (!empty(trim($article->post_excerpt)) ? $article->post_excerpt : wp_trim_words($plain_text, 22, '...'));
             ?>
             <article class="group flex flex-col h-full bg-white border-2 border-solid border-sky-300/80 hover:border-[#0c4161] rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-out">
                 <!-- Card Thumbnail / Visual Area -->
