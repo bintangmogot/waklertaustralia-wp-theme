@@ -508,36 +508,6 @@ $product_specs = array_values(array_filter($product_specs, static function ($spe
     <!-- ACF: Extra Tabs (Removed as requested) -->
 </section>
 
-<?php if ($product->is_in_stock() && !empty($variations)): ?>
-    <?php $sticky_default_variation = $variations[$default_variation_index] ?? null; ?>
-    <div id="sticky-product-bar" class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t-2 border-solid border-sky-300/80 bg-white/95 opacity-0 shadow-[0_-8px_24px_rgba(12,65,97,0.12)] backdrop-blur-md transition duration-300 pointer-events-none" aria-hidden="true" inert>
-        <div class="container-site flex items-center justify-between gap-2 py-2 sm:gap-4 sm:py-3">
-            <!-- Left: Product info / Price -->
-            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                <?php if ($image !== ''): ?>
-                    <img src="<?= esc_url($image) ?>" alt="" class="hidden min-[420px]:block sm:block h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-xl border-2 border-solid border-sky-200 bg-white object-contain p-1">
-                <?php endif; ?>
-                <div class="min-w-0">
-                    <p class="hidden sm:block truncate text-xs font-extrabold text-slate-900 sm:text-sm max-w-[200px] md:max-w-none"><?= esc_html($product->get_name()) ?></p>
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 sm:mt-0.5">
-                        <span id="sticky-product-price" class="font-black text-sm sm:text-base text-[#0c4161] leading-tight" data-currency-symbol="<?= esc_attr(get_woocommerce_currency_symbol()) ?>"><?= esc_html(wp_strip_all_tags(wc_price((float) ($sticky_default_variation['display_price'] ?? 0)))) ?></span>
-                        <span class="hidden sm:inline text-slate-400" aria-hidden="true"> · </span>
-                        <span id="sticky-product-pack" class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate max-w-[90px] sm:max-w-none"><?= esc_html($sticky_default_pack_label ?? '') ?></span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right: Add to Cart Button -->
-            <div class="flex items-center justify-end shrink-0">
-                <button id="sticky-product-submit" type="button" class="w-auto inline-flex shrink-0 items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 px-4 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-md hover:shadow-lg transition-all active:scale-[0.98]">
-                    <?= waklert_content_icon('single_product_icon_9a1dcf6b07') ?>
-                    <span><?= esc_html(waklert_content('single_product_text_89740a0702')) ?></span>
-                </button>
-            </div>
-        </div>
-    </div>
-<?php endif; ?>
-
 <!-- Product Description Section -->
 <?php
 $acf_main = $product_description_module ?: get_post_meta($product->get_id(), 'main_desc', true);

@@ -15,33 +15,22 @@ function waklert_get_product_menu_meta($title, $url = '', $object_id = 0) {
     $meta = [
         'badge'          => '',
         'is_best_seller' => false,
-        'brand'          => '',
-        'price'          => '',
+        'review_count'   => 0,
+        'average_rating' => null,
         'icon_color'     => '#0284C7',
         'dot_color'      => '#F59E0B',
     ];
 
-    // Brand, strength, price and badge are read from the product (Products -> edit product)
     $product_id = absint($object_id) ?: ($url ? url_to_postid($url) : 0);
     $product = $product_id && function_exists('wc_get_product') ? wc_get_product($product_id) : null;
     if (!$product) {
         return $meta;
     }
 
-    $manufacturer = get_field('product_menu_brand', $product->get_id())
-        ?: get_field('product_manufacturer', $product->get_id())
-        ?: (function_exists('waklert_get_product_attribute_by_label') ? waklert_get_product_attribute_by_label($product, '/manufacturer|brand/i') : '')
-        ?: $product->get_meta('brand');
-    $strength = function_exists('waklert_get_product_strength') ? waklert_get_product_strength($product) : '';
-    $meta['brand'] = implode(' • ', array_filter([trim((string) $manufacturer), trim((string) $strength)]));
-
-    $price = $product->get_price();
-    if ($price !== '') {
-        $meta['price'] = trim(waklert_option_text('shop_card_unit_prefix') . ' $' . number_format((float) $price, 0));
-        $unit_price = function_exists('waklert_get_product_unit_price') ? waklert_get_product_unit_price($product) : null;
-        if ($unit_price !== null) {
-            $meta['price'] .= ' ($' . rtrim(rtrim(number_format($unit_price, 2), '0'), '.') . waklert_option_text('shop_card_unit_suffix') . ')';
-        }
+    if (function_exists('waklert_get_product_review_summary')) {
+        $summary = waklert_get_product_review_summary($product->get_id());
+        $meta['review_count']   = (int) ($summary['review_count'] ?? 0);
+        $meta['average_rating'] = $summary['average_rating'] ?? null;
     }
 
     $badge = trim((string) get_field('product_badge', $product->get_id()));
@@ -52,6 +41,29 @@ function waklert_get_product_menu_meta($title, $url = '', $object_id = 0) {
     $meta['is_best_seller'] = $badge !== '';
 
     return $meta;
+}
+
+/**
+ * Render orange star rating + underlined customer review count for dropdown cards.
+ */
+function waklert_render_nav_review_summary(array $meta) {
+    $count = (int) ($meta['review_count'] ?? 0);
+    if ($count <= 0) {
+        return '';
+    }
+    $avg = $meta['average_rating'] !== null ? (float) $meta['average_rating'] : 5.0;
+    $stars = '<span class="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">';
+    for ($star = 1; $star <= 5; $star++) {
+        $pct = max(0, min(1, $avg - $star + 1)) * 100;
+        $stars .= '<span class="relative inline-block" style="width:11px;height:11px;">'
+            . '<svg viewBox="0 0 24 24" class="text-border" style="width:11px;height:11px;display:block;fill:currentColor;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
+            . '<span class="absolute inset-0 overflow-hidden text-accent" style="width:' . esc_attr($pct) . '%;">'
+            . '<svg viewBox="0 0 24 24" style="width:11px;height:11px;display:block;fill:currentColor;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
+            . '</span></span>';
+    }
+    $stars .= '</span>';
+    $label = sprintf(_n('%s customer review', '%s customer reviews', $count, 'modmy'), number_format_i18n($count));
+    return '<span class="inline-flex items-center gap-1 min-w-0">' . $stars . '<span class="text-[10.5px] font-bold text-[#0c4161] underline underline-offset-2 whitespace-nowrap">' . esc_html($label) . '</span></span>';
 }
 
 /**
@@ -203,14 +215,9 @@ class Waklert_Desktop_Nav_Walker extends Walker_Nav_Menu {
                 $output .= '</span>';
             }
             $output .= '</div>';
-            if (waklert_has_content($meta['brand'])) {
-                $output .= '<p class="text-[11px] text-slate-500 font-medium truncate">' . esc_html($meta['brand']) . '</p>';
-            }
-            $output .= '<div class="mt-1 flex items-center justify-between">';
-            if (waklert_has_content($meta['price'])) {
-                $output .= '<span class="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">' . esc_html($meta['price']) . '</span>';
-            }
-            $output .= '<span class="text-[11px] font-bold text-slate-400 group-hover/pcard:text-[#0c4161] group-hover/pcard:translate-x-0.5 transition-all">→</span>';
+            $output .= '<div class="mt-1.5 flex items-center justify-between gap-2">';
+            $output .= waklert_render_nav_review_summary($meta);
+            $output .= '<span class="ml-auto text-[11px] font-bold text-slate-400 group-hover/pcard:text-[#0c4161] group-hover/pcard:translate-x-0.5 transition-all shrink-0">→</span>';
             $output .= '</div>';
             $output .= '</div>';
 
@@ -304,10 +311,10 @@ class Waklert_Mobile_Nav_Walker extends Walker_Nav_Menu {
                 $output .= '</span>';
             }
             $output .= '</div>';
-            $output .= '<div class="flex items-center justify-between text-[10px] text-slate-500 font-medium">';
-            $output .= '<span class="truncate">' . esc_html($meta['brand']) . '</span>';
-            $output .= '<span class="font-bold text-emerald-700 bg-emerald-50 px-1 rounded">' . esc_html($meta['price']) . '</span>';
-            $output .= '</div>';
+            $review_html = waklert_render_nav_review_summary($meta);
+            if ($review_html !== '') {
+                $output .= '<div class="mt-1 flex items-center">' . $review_html . '</div>';
+            }
             $output .= '</div>';
 
             $output .= '</a>';
