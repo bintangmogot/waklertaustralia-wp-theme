@@ -233,6 +233,46 @@
                             "rows": ""
                         },
                         {
+                            "key": "field_hero_review_link_text",
+                            "label": "Review Rating Text",
+                            "name": "review_link_text",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Clickable 5-star review summary shown above the hero CTA button. Leave empty to hide.",
+                            "required": false,
+                            "conditional_logic": false,
+                            "wrapper": {
+                                "width": "60",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "4.9/5 from Verified Australian Buyers",
+                            "maxlength": "",
+                            "placeholder": "4.9/5 from Verified Australian Buyers",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_hero_review_link_target",
+                            "label": "Review Link Target",
+                            "name": "review_link_target",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Section anchor or URL scrolled to when clicked (default: #reviews).",
+                            "required": false,
+                            "conditional_logic": false,
+                            "wrapper": {
+                                "width": "40",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "#reviews",
+                            "maxlength": "",
+                            "placeholder": "#reviews",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
                             "key": "field_hero_btn1_en",
                             "label": "Btn1",
                             "name": "primary_button_text",
