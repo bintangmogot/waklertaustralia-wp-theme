@@ -14,6 +14,14 @@ $location      = waklert_module_text('location_text');
 $heading       = waklert_module_text('heading');
 $subtitle      = waklert_module_text('subtitle');
 $description   = waklert_module_text('description');
+$review_link_raw = get_sub_field('review_link_text');
+$review_link_text = ($review_link_raw === null || $review_link_raw === false)
+    ? '4.9/5 from Verified Australian Buyers'
+    : trim((string) $review_link_raw);
+$review_link_target = trim((string) get_sub_field('review_link_target'));
+if ($review_link_target === '') {
+    $review_link_target = '#reviews';
+}
 $primary_btn   = waklert_module_text('primary_button_text');
 $primary_link  = waklert_module_text('primary_button_link');
 $secondary_btn = trim((string) get_sub_field('secondary_button_text'));
@@ -178,9 +186,39 @@ $mobile_png_url = waklert_content_asset('content_hero_section_image_fe12bd4316')
                 <?php endif; ?>
 
                 <?php if ($description): ?>
-                <?php if (waklert_has_content(esc_html($description))): ?><p class="mb-7 md:mb-8 text-base sm:text-lg md:text-[1.25rem] lg:text-[1.35rem] leading-relaxed text-white/85">
+                <?php if (waklert_has_content(esc_html($description))): ?><p class="<?= $review_link_text !== '' ? 'mb-4 md:mb-5' : 'mb-7 md:mb-8' ?> text-base sm:text-lg md:text-[1.25rem] lg:text-[1.35rem] leading-relaxed text-white/85">
                     <?= esc_html($description) ?>
                 </p><?php endif; ?>
+                <?php endif; ?>
+
+                <?php if ($review_link_text !== ''): ?>
+                <div class="mb-6 md:mb-7">
+                    <a href="<?= esc_url($review_link_target) ?>" data-hero-reviews-link class="group inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm sm:text-base font-semibold text-white/95 transition-colors hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                        <span class="inline-flex items-center gap-0.5 text-amber-400 shrink-0" aria-hidden="true">
+                            <?php for ($s = 0; $s < 5; $s++): ?>
+                            <svg class="h-4 w-4 sm:h-[18px] sm:w-[18px] fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            <?php endfor; ?>
+                        </span>
+                        <span class="underline decoration-white/40 underline-offset-4 transition-colors group-hover:decoration-amber-300"><?= esc_html($review_link_text) ?></span>
+                    </a>
+                </div>
+                <?php if (str_starts_with($review_link_target, '#')): ?>
+                <script>
+                    (function () {
+                        var link = document.querySelector('[data-hero-reviews-link]');
+                        if (!link) return;
+                        link.addEventListener('click', function (e) {
+                            var href = link.getAttribute('href');
+                            if (!href || href.charAt(0) !== '#') return;
+                            var target = document.getElementById(href.slice(1));
+                            if (target) {
+                                e.preventDefault();
+                                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                        });
+                    })();
+                </script>
+                <?php endif; ?>
                 <?php endif; ?>
 
                 <?php if (($primary_btn !== '' && $primary_link !== '') || ($secondary_btn !== '' && $secondary_link !== '')): ?>

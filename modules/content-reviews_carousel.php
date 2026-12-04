@@ -20,7 +20,7 @@ $verified_label = waklert_module_text('verified_label');
 
 $reviews = get_sub_field('reviews');
 ?>
-<section class="section-padding bg-gradient-to-b from-[#f0f6fa] via-[#e9f2f8] to-[#f8fafc] bg-pattern-dots border-t-2 border-solid border-sky-200/80 relative isolate overflow-hidden" data-testid="testimonials">
+<section id="reviews" class="section-padding scroll-mt-24 bg-gradient-to-b from-[#f0f6fa] via-[#e9f2f8] to-[#f8fafc] bg-pattern-dots border-t-2 border-solid border-sky-200/80 relative isolate overflow-hidden" data-testid="testimonials">
     <div class="container-custom relative z-10">
         <!-- Section Header -->
         <?php if ((waklert_has_content(esc_html($tag))) || (waklert_has_content(esc_html($heading))) || (waklert_has_content(esc_html($description)))): ?><div class="text-center max-w-3xl mx-auto mb-10 md:mb-12">
